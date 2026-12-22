@@ -46,6 +46,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
 #flame{opacity:0}.fire #flame{opacity:1}
 #fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:6}#fx i{position:absolute;width:10px;height:14px;left:0;top:0}
 #pop{position:absolute;left:0;right:0;top:12%;text-align:center;font:400 clamp(34px,11vw,54px)/1 "Bowlby One",Impact,sans-serif;color:#fff;-webkit-text-stroke:8px var(--deep);paint-order:stroke fill;pointer-events:none;opacity:0}
+#rest{margin-top:14px}
 .more{animation:rise .3s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 #dad{cursor:pointer;outline-offset:6px}
 #say{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:max-content;max-width:88%;background:#fff;padding:8px 14px;border-radius:16px;font-weight:700;text-align:center;box-shadow:0 3px 0 #0003}
@@ -54,7 +55,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
 #home p{color:#123c4d;margin-top:4px}
 #menu{background:var(--deep);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;color:#fff}
 #menu button:not(.go){color:var(--ink)}
-#menu .go,#menu .bar{grid-column:1/-1}
+#menu .go,#menu .bar,#menu .wide{grid-column:1/-1}
 .bar{font-size:15px}.bar .tr{height:10px;border-radius:9px;background:#ffffff30;margin-top:5px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--sun)}
 .bar div:first-child{display:flex;justify-content:space-between;gap:10px}
 #play{background:var(--deep);padding:10px 14px 14px;color:#fff}
@@ -93,6 +94,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
 .up{background:var(--sun);border-radius:14px;padding:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-height:620px){#home p.sub{display:none}#home{padding:10px 16px 6px}}
+@media(max-height:700px){#menu{gap:7px;padding-top:10px}#menu button{min-height:44px}#menu .go{min-height:50px}}
 @media(prefers-reduced-motion:reduce){.shake,.more,#idle,#eyes,.col,.tense .col,#ads,#clouds,#sweat>*,.night .ph{animation:none}}
 </style>
 </head>
@@ -190,6 +192,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
   <nav id="menu">
     <div class="bar" id="lv"></div>
     <button class="go" id="b-day">Play today's match</button>
+    <button class="wide" id="b-res" hidden>See today's result</button>
     <button id="b-train">Training</button><button id="b-party">Pass the phone</button>
     <button id="b-kit">Dad's kit room</button><button id="b-idea">Change the game</button>
     <button id="b-how">How to play</button><button id="b-snd"></button>
@@ -207,8 +210,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pick=a=>a[Math.random()*a.length|0];
 
 /* ---------- saved progress (this device only) ---------- */
-let S={name:'',xp:0,streak:0,last:0,best:0,gear:'none',mute:false,used:0,day:null,draft:'',names:[]};
+let S={name:'',xp:0,streak:0,last:0,best:0,gear:'none',mute:false,used:0,day:null,draft:'',names:[],seen:[],extra:0};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+if(!S.seen.length&&S.day&&S.day.qs)S.seen=[...S.day.qs];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const levelOf=x=>C.levels.reduce((n,l,i)=>x>=l.xp?i:n,0);
 
@@ -238,6 +242,11 @@ const weave=(s,m)=>[s[0],m[0],s[1],m[1],s[2],m[2],s[3]];
 const EV={gold:{t:'Golden ball: this shot is worth double',x:2,s:25},stop:{t:'Stoppage time: 15 seconds, 1.5x points',x:1.5,s:15},rest:{t:'Dad\'s hamstring: take 40 seconds',x:1,s:40},specs:{t:'Dad lost his glasses. Tap them to see the question.',x:1,s:25}};
 const events=r=>{const at=shuffle([1,2,3,4,5,6],r),k=shuffle(Object.keys(EV),r),e=Array(7).fill('');[0,1,2].forEach(i=>e[at[i]]=k[i]);return e};
 function dayMatch(n){return{ps:weave(slice(soccer,4,n,'s'),slice(mixed,3,n,'m')),ev:events(rng('e'+n)),joke:C.jokes[(n-1)%C.jokes.length]}}
+
+/* ---------- extra matches: categories this phone has not seen, then the ones seen longest ago ---------- */
+const met=p=>{S.seen=[...S.seen.filter(q=>q!==p.q),p.q]};
+const fresh=(list,n)=>shuffle(shuffle(list).sort((a,b)=>S.seen.indexOf(a.q)-S.seen.indexOf(b.q)).slice(0,n));
+const extraMatch=()=>{S.extra++;return{ps:weave(fresh(soccer,4),fresh(mixed,3)),ev:events(Math.random),joke:C.jokes[(today()-1+S.extra)%C.jokes.length],extra:true}};
 
 /* ---------- sound ---------- */
 let ac;const tone=(f,t=0,d=.12,type='triangle',v=.15)=>{if(S.mute)return;try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}catch{}};
@@ -361,7 +370,7 @@ const view=v=>{$('home').hidden=$('menu').hidden=v!=='home';$('play').hidden=v!=
 function home(){
   const l=levelOf(S.xp),a=C.levels[l],n=C.levels[l+1],pc=n?(S.xp-a.xp)/(n.xp-a.xp)*100:100,d=today(),dn=S.day&&S.day.n===d;
   $('lv').innerHTML=`<div><b>Level ${l+1}: ${esc(a.name)}</b><span>${n?`${n.xp-S.xp} to go`:'Maxed out'}</span></div><div class="tr"><i style="width:${pc}%"></i></div>`;
-  $('b-day').textContent=dn?(S.day.log.length>6?`Match ${d}: see your result`:`Finish match ${d}`):`Kick off match ${d}`;
+  const over=dn&&S.day.log.length>6;$('b-day').textContent=over?'Play another match':dn?`Finish match ${d}`:`Kick off match ${d}`;$('b-res').hidden=!over;
   $('b-snd').textContent=S.mute?'Sound is off':'Sound is on';dress();
 }
 function start(m){M={i:0,you:0,dad:0,pts:0,log:[],tried:[],xp0:S.xp,half:false,...m};$('sheet').hidden=true;view('play');snd.whistle();ask()}
@@ -369,7 +378,7 @@ const hud=()=>{$('sc').textContent=M.party?M.names[M.turn]:`You ${M.you} : ${M.d
 function clock(sec,done,hide){clearInterval(tick);len=sec*1e3;end=Date.now()+len;const bar=$('clock').firstElementChild;$('clock').hidden=!!hide;$('clock').classList.remove('low');bar.style.transform='none';let beep=6;
   tick=setInterval(()=>{const left=end-Date.now();if(!hide){bar.style.transform=`scaleX(${Math.max(0,left/len)})`;if(left<5e3){$('clock').classList.add('low');const s=Math.ceil(left/1e3);if(s<beep&&s>0){if(beep===6){$('scene').classList.add('tense');say(pick(C.taunts),4500)}beep=s;tone(62,0,.13,'sine',.45);tone(52,.19,.16,'sine',.35)}}}if(left<=0){clearInterval(tick);done()}},100)}
 function ask(){
-  const p=M.p=M.ps[M.i],e=EV[M.ev[M.i]];reset();sky(M.i);heat(runOf(M.log));mood('ok');$('say').hidden=true;
+  const p=M.p=M.ps[M.i],e=EV[M.ev[M.i]];met(p);save();reset();sky(M.i);heat(runOf(M.log));mood('ok');$('say').hidden=true;
   $('res').hidden=true;$('ask').hidden=false;$('ev').hidden=!e;$('ev').textContent=e?e.t:'';$('q').textContent=p.q;$('hint').textContent=`Shot ${M.i+1} of 7`;$('a').value='';
   const sp=M.ev[M.i]==='specs';lostSpecs(sp);hud();sp?$('a').blur():$('a').focus({preventScroll:true});clock(e?e.s:25,()=>done(null));
 }
@@ -387,10 +396,10 @@ function done(o){
   save();hud();
   const gem=pick(p.t[4].length?p.t[4]:p.t[3]);
   $('ask').hidden=true;$('res').hidden=false;
-  $('res').innerHTML=`<h2>${esc(head)}</h2><p class="pts">${o?esc(o.name)+(k==='s'||k==='x'?'':', '+T.yd):'Out of time'} · +${pts} points</p><div id="rest" hidden class="more"><p>${runOf(M.log)>2?`<b>${runOf(M.log)} in a row.</b> `:''}${esc(line)}</p><div class="dad"><b>Dad's answer: ${esc(p.pick.name)}.</b> ${esc(p.dad)}</div>${o&&o.tier===4?'':`<p>A worldie would have been: <b>${esc(gem.name)}</b></p>`}<button class="go" id="next">${M.i===6?'Full time':'Next shot'}</button></div>`;
+  $('res').innerHTML=`<h2>${esc(head)}</h2><p class="pts">${o?esc(o.name)+(k==='s'||k==='x'?'':', '+T.yd):'Out of time'} · +${pts} points</p><button class="go" id="next">${M.i===6?'Full time':'Next shot'}</button><div id="rest" hidden class="more"><p>${runOf(M.log)>2?`<b>${runOf(M.log)} in a row.</b> `:''}${esc(line)}</p><div class="dad"><b>Dad's answer: ${esc(p.pick.name)}.</b> ${esc(p.dad)}</div>${o&&o.tier===4?'':`<p>A worldie would have been: <b>${esc(gem.name)}</b></p>`}</div>`;
   // the goal gets the stage first; tapping the card or pitch skips ahead
   const n=$('next'),reveal=()=>{if(!$('rest')||!$('rest').hidden)return;$('rest').hidden=false;busy=false;n.focus({preventScroll:true})};
-  n.onclick=next;wait(reveal,ms);setTimeout(()=>{if($('next')===n)$('card').onclick=reveal},400);
+  const t0=Date.now();n.onclick=e=>{e.stopPropagation();if(Date.now()-t0>450)next()};wait(reveal,ms);setTimeout(()=>{if($('next')===n)$('card').onclick=reveal},400);
 }
 function next(){M.i++;if(M.i===4&&!M.half)return halftime();M.i>6?full():ask()}
 function halftime(){
@@ -407,13 +416,14 @@ function full(){
 }
 function result(m,rec){
   const l0=levelOf(m.xp0),l1=levelOf(S.xp),L=C.levels[l1],w=m.you-m.dad,v=w>4?'Dad has retired from football':w>0?'You beat Dad':w===0?'A draw. Dad is celebrating like he won':'You lost to Dad. Tell no one';
-  const text=`Nutmeg Dad${m.daily?' match '+m.n:' training'}\n${m.log.map(x=>ICON[x.k]).join('')}\nMe ${m.you} : ${m.dad} Dad, ${m.pts} points`;
+  const text=`Nutmeg Dad${m.daily?' match '+m.n:m.extra?' extra match':' training'}\n${m.log.map(x=>ICON[x.k]).join('')}\nMe ${m.you} : ${m.dad} Dad, ${m.pts} points`;
   open(`<h2>${esc(v)}</h2><div class="score"><span>You</span><span class="big">${m.you}:${m.dad}</span><span>Dad</span></div>
-  <p><b>${m.pts} points.</b> ${rec?'A new personal best.':'Your best is '+S.best+'.'} ${m.daily?`Daily streak: ${S.streak}.`:'Training earns half experience.'}</p>
+  <p><b>${m.pts} points.</b> ${rec?'A new personal best.':'Your best is '+S.best+'.'} ${m.daily?`Daily streak: ${S.streak}.`:'Extra matches and training earn half experience.'}</p>
   ${l1>l0?`<div class="up"><b>Level ${l1+1}: ${esc(L.name)}</b><p>You unlocked "${esc(L.gear)}" for Dad.${L.ticket?' You also earned a Rule Change: an official say in the next version.':''}</p></div>`:''}
-  <button class="go" id="share">Copy my result</button>
+  <button class="go" id="again">Play another match</button><button id="share" style="width:100%">Copy my result</button>
   <div class="rows">${m.log.map(x=>`<div class="row"><span><b>${esc(x.a||'No shot')}</b><small>${esc(x.q)}</small></span><span>${x.k==='s'?'Saved':x.k==='x'?'Missed':'+'+x.pts}</span></div>`).join('')}</div>
-  ${(m.tried||[]).length?`<p>The ref turned down: ${m.tried.slice(0,8).map(x=>esc(x.t)).join(', ')}.</p><button id="var">Ask for a VAR review</button>`:''}`);
+  ${(m.tried||[]).length?`<p>The ref turned down: ${m.tried.slice(0,8).map(x=>esc(x.t)).join(', ')}.</p><button id="var">Ask for a VAR review</button>`:''}<button id="back" style="width:100%">Back to the stadium</button>`);
+  $('again').onclick=()=>{const n=today();S.day&&S.day.n===n&&S.day.log.length>6?start(extraMatch()):$('b-day').onclick()};$('back').onclick=shut;
   $('share').onclick=()=>copy(text,$('share'));
   if($('var'))$('var').onclick=()=>{S.draft=m.tried.slice(0,8).map(x=>`"${x.t}" should count for "${x.q}"`).join('\n');idea('An answer that should count')};
 }
@@ -424,12 +434,13 @@ function open(h){const s=$('sheet');s.innerHTML='<button class="x" id="close">Cl
 const shut=()=>{$('sheet').hidden=true;home()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)shut()});
 $('b-day').onclick=()=>{const n=today(),d=S.day;
-  if(d&&d.n===n){if(d.log.length>6)return result({...d,daily:true,xp0:S.xp},false);
+  if(d&&d.n===n){if(d.log.length>6)return start(extraMatch());
     const base=dayMatch(n),old=d.qs.map(q=>C.prompts.find(p=>p.q===q)),ps=old.every(Boolean)?old:base.ps;
     return start({...base,ps,ev:d.ev,daily:true,n,i:d.log.length,you:d.you,dad:d.dad,pts:d.pts,log:d.log,xp0:d.xp0,half:d.half||d.log.length>4,tried:d.tried||[]})}
   start({...dayMatch(n),daily:true,n})};
+$('b-res').onclick=()=>result({...S.day,daily:true,xp0:S.xp},false);
 $('b-train').onclick=()=>{const l=levelOf(S.xp)+1;open(`<h2>Training</h2><p>Unlimited matches. Training earns half the experience of the daily match.</p><button class="go" data-p="all">Mix of everything unlocked</button><div class="rows">${C.packs.map(k=>`<button class="row ${k.level>l?'lock':''}" data-p="${k.id}" ${k.level>l?'disabled':''}><span><b>${esc(k.name)}</b><small>${C.prompts.filter(p=>p.p===k.id).length} categories</small></span><span>${k.level>l?'Level '+k.level:'Play'}</span></button>`).join('')}</div>`);
-  $('sheet').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const ok=C.packs.filter(k=>k.level<=l).map(k=>k.id),id=b.dataset.p,main=shuffle(C.prompts.filter(p=>id==='all'?ok.includes(p.p):p.p===id)),fill=shuffle(C.prompts.filter(p=>ok.includes(p.p)&&!main.includes(p)));
+  $('sheet').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const ok=C.packs.filter(k=>k.level<=l).map(k=>k.id),id=b.dataset.p,main=fresh(C.prompts.filter(p=>id==='all'?ok.includes(p.p):p.p===id),7),fill=fresh(C.prompts.filter(p=>ok.includes(p.p)&&!main.includes(p)),7);
     start({ps:shuffle([...main,...fill].slice(0,7)),ev:events(Math.random),joke:pick(C.jokes)})})};
 $('b-kit').onclick=()=>{const l=levelOf(S.xp);open(`<h2>Dad's kit room</h2><p>Every point is experience. Level up to humiliate Dad in new outfits. You have ${S.xp}.</p><div class="rows">${C.levels.map((v,i)=>`<button class="row ${i>l?'lock':''} ${S.gear===v.id?'on':''}" data-g="${v.id}" ${i>l?'disabled':''}><span><b>${esc(v.gear)}</b><small>Level ${i+1}: ${esc(v.name)}${v.ticket?' (plus a Rule Change)':''}</small></span><span>${i>l?v.xp:S.gear===v.id?'Wearing':'Wear'}</span></button>`).join('')}</div>`);
   $('sheet').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.gear=b.dataset.g;save();shut();say(pick(['I look incredible.','Your mother is going to love this.','Do not post this.','It fits better than I expected.']))})};
@@ -449,7 +460,7 @@ function idea(kind){
 }
 $('b-idea').onclick=()=>idea();
 $('b-how').onclick=()=>open(`<h2>How to play</h2><p>You get a category and 25 seconds. Type any one answer that fits. Wrong guesses only cost you time.</p><div class="rows">${C.tiers.map((t,i)=>`<div class="row"><span><b>${t.name}</b><small>${['The first thing everyone says','Common','Takes some thought','Hardly anyone says it','Nobody says it']  [i]}</small></span><span>${t.pts}</span></div>`).join('')}</div>
-<p><b>Do not think like Dad.</b> He picks the most obvious answer every time. Match him and he saves your shot for 5 points.</p><p><b>Run out of time</b> and Dad scores.</p><p><b>Match events</b> show up in three shots per match: a golden ball, stoppage time, Dad's hamstring, or his missing glasses.</p><p>Everyone gets the same daily match, with four soccer categories and three on pop culture, the world and other things. Progress is saved on this phone only.</p>`);
+<p><b>Do not think like Dad.</b> He picks the most obvious answer every time. Match him and he saves your shot for 5 points.</p><p><b>Run out of time</b> and Dad scores.</p><p><b>Match events</b> show up in three shots per match: a golden ball, stoppage time, Dad's hamstring, or his missing glasses.</p><p><b>Play as much as you like.</b> After the daily match, extra matches bring categories you have not seen yet, for half the experience.</p><p>Everyone gets the same daily match, with four soccer categories and three on pop culture, the world and other things. Progress is saved on this phone only.</p>`);
 $('b-snd').onclick=()=>{S.mute=!S.mute;save();home();tone(600)};
 let sure=0;$('quit').onclick=()=>{if(!sure){sure=1;$('quit').textContent='Sure?';setTimeout(()=>{sure=0;$('quit').textContent='Leave'},2500);return}sure=0;$('quit').textContent='Leave';view('home')};
 
