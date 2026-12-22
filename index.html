@@ -93,6 +93,10 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
 .row span:last-child{flex:none;font-weight:800}
 .wheel{position:relative;width:min(300px,78vw);margin:6px auto 0}.wheel svg{display:block;width:100%;border-radius:50%;border:7px solid var(--deep)}.wheel i{position:absolute;left:50%;top:-10px;margin-left:-15px;border:15px solid transparent;border-top:28px solid var(--hot);border-bottom:0;z-index:1;filter:drop-shadow(0 2px 0 var(--hotd))}
 .wheel text{font:800 10.5px Barlow,sans-serif;text-anchor:middle}#prize>*{margin-bottom:12px}#prize button{width:100%}#sheet .yes{background:#bfe8ca!important}#sheet .no{background:#ffd3d9!important}
+#home{position:relative}#home.dark h1,#home.dark p{color:#fff}#b-snd{position:absolute;right:10px;top:10px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+.pg{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin-top:6px}.stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stk div{border:2px dashed #b9cfc0;border-radius:12px;padding:10px;min-height:84px;color:var(--mute);font-size:14px;line-height:1.25;overflow-wrap:anywhere}.stk .got{border:3px solid #fff;outline:2px solid #d79a00;background:linear-gradient(135deg,#ffd23f 0 42%,#ffeaa0 50%,#ffd23f 58%);color:var(--ink)}.stk b{display:block;font-size:17px;margin-bottom:3px}
+.fl{animation:fl 9s linear infinite}.fl+.fl{animation-duration:14s}@keyframes fl{to{transform:translateY(400px)}}.puff{animation:puff 2.6s ease-out infinite}@keyframes puff{from{transform:none;opacity:.7}to{transform:translateY(-34px);opacity:0}}.lite .fl,.lite .puff{animation:none}@media(prefers-reduced-motion:reduce){.fl,.puff{animation:none}}
 .up{background:var(--sun);border-radius:14px;padding:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-height:620px){#home p.sub{display:none}#home{padding:10px 16px 6px}}
@@ -102,7 +106,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
 </head>
 <body>
 <main id="app">
-  <section id="home">
+  <section id="home"><button id="b-snd"></button>
     <h1>Nutmeg Dad</h1>
     <p class="sub">Seven shots. Rarer answers make better goals. Dad thinks he can stop you.</p>
   </section>
@@ -129,15 +133,18 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
       <g class="night-only" fill="#fff"><circle cx="90" cy="14" r="1.6"/><circle cx="150" cy="34" r="1.3"/><circle cx="214" cy="12" r="1.8"/><circle cx="262" cy="40" r="1.3"/><circle cx="312" cy="18" r="1.6"/><circle cx="180" cy="-20" r="1.6"/><circle cx="290" cy="-34" r="1.6"/></g>
       <circle id="sun" cx="296" cy="16" r="19" fill="#ffe27a"/>
       <g id="clouds" fill="#fff" opacity=".85"><path d="M60 40q2-16 18-12 8-14 24-5 16-4 16 17z"/><path d="M226 26q2-12 14-9 7-11 19-4 12-3 12 13z"/></g>
-      <g fill="#20354a"><path d="M62 6h6v64h-6zM332 6h6v64h-6z"/><rect x="44" y="-6" width="42" height="18" rx="3"/><rect x="314" y="-6" width="42" height="18" rx="3"/></g>
-      <g class="night-only" fill="#fffbe0"><path d="M48-2h8v10h-8zM61-2h8v10h-8zM74-2h8v10h-8zM318-2h8v10h-8zM331-2h8v10h-8zM344-2h8v10h-8z"/><circle cx="65" cy="3" r="34" opacity=".22"/><circle cx="335" cy="3" r="34" opacity=".22"/></g>
+      <g class="lamp" fill="#20354a"><path d="M62 6h6v64h-6zM332 6h6v64h-6z"/><rect x="44" y="-6" width="42" height="18" rx="3"/><rect x="314" y="-6" width="42" height="18" rx="3"/></g>
+      <g class="night-only lamp" fill="#fffbe0"><path d="M48-2h8v10h-8zM61-2h8v10h-8zM74-2h8v10h-8zM318-2h8v10h-8zM331-2h8v10h-8zM344-2h8v10h-8z"/><circle cx="65" cy="3" r="34" opacity=".22"/><circle cx="335" cy="3" r="34" opacity=".22"/></g>
       <g id="crowd"></g>
       <g id="ads" font-family="Barlow,sans-serif" font-weight="800" font-size="14" text-anchor="middle"></g>
-      <rect x="-900" y="202" width="2200" height="300" fill="#1f9d4d"/>
-      <path d="M-900 202h2200v26h-2200zM-900 262h2200v44h-2200zM-900 354h2200v60h-2200z" fill="#1b9147"/>
-      <path d="M-900 304H1300M-20 304L-70 400M420 304L470 400" stroke="#fff" stroke-width="4" fill="none" opacity=".9"/>
+      <g id="far"></g>
+      <rect id="turf" x="-900" y="202" width="2200" height="300" fill="#1f9d4d"/>
+      <path id="turf2" d="M-900 202h2200v26h-2200zM-900 262h2200v44h-2200zM-900 354h2200v60h-2200z" fill="#1b9147"/>
+      <path id="lines" d="M-900 304H1300M-20 304L-70 400M420 304L470 400" stroke="#fff" stroke-width="4" fill="none" opacity=".9"/>
+      <g id="near"></g>
       <rect id="tint" x="-900" y="-300" width="2200" height="900" fill="#ff7a3c" opacity="0"/>
-      <g class="night-only" fill="#fff"><path d="M65 3L-60 420H250z" opacity=".07"/><path d="M335 3L150 420H460z" opacity=".07"/><ellipse cx="200" cy="318" rx="250" ry="70" opacity=".12"/></g>
+      <g class="night-only lamp" fill="#fff"><path d="M65 3L-60 420H250z" opacity=".07"/><path d="M335 3L150 420H460z" opacity=".07"/><ellipse cx="200" cy="318" rx="250" ry="70" opacity=".12"/></g>
+      <g id="over"></g>
     </svg>
     <svg id="fg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" role="group" aria-label="Dad standing in goal">
       <defs>
@@ -197,7 +204,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
     <button id="b-res" hidden>Today's result</button><button id="b-spin" hidden>Spin the wheel</button>
     <button id="b-train">Training</button><button id="b-party">Pass the phone</button>
     <button id="b-kit">Dad's kit room</button><button id="b-idea">Change the game</button>
-    <button id="b-how">How to play</button><button id="b-snd"></button>
+    <button id="b-album">Sticker album</button><button id="b-how">How to play</button>
   </nav>
   <section id="sheet" hidden></section>
   <div id="fx" aria-hidden="true"></div>
@@ -212,9 +219,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pick=a=>a[Math.random()*a.length|0];
 
 /* ---------- saved progress (this device only) ---------- */
-let S={name:'',xp:0,streak:0,last:0,best:0,gear:'none',mute:false,used:0,day:null,draft:'',names:[],seen:[],extra:0,spins:0,dbl:false,loan:'',had:{}};
+let S={name:'',xp:0,streak:0,last:0,best:0,gear:'none',mute:false,used:0,day:null,draft:'',names:[],seen:[],extra:0,spins:0,dbl:false,loan:'',had:{},album:{},pages:[],place:'home'};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 if(!S.seen.length&&S.day&&S.day.qs)S.seen=[...S.day.qs];
+if(!Object.keys(S.album).length&&S.day&&S.day.log)S.day.log.forEach(x=>{if(x.k===4)S.album[x.q]=[x.a]});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const levelOf=x=>C.levels.reduce((n,l,i)=>x>=l.xp?i:n,0);
 
@@ -222,7 +230,8 @@ const levelOf=x=>C.levels.reduce((n,l,i)=>x>=l.xp?i:n,0);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[øØ]/g,'o').replace(/ß/g,'ss').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9 ]/g,'').trim().replace(/^(the|a|an) /,'').replace(/ +/g,'');
 const SMALL=['of','the','and','to','de','la','in','a','it'];
 const CAPS=['fc','dc','usa','lafc','cf','sc','nba','2k','bbq','espn','x','bmw','gmc','amc','byd','sza','rb','mkm','dw'],FULL={'la galaxy':'LA Galaxy','m&ms':'M&Ms','cn tower':'CN Tower','mls':'MLS'};
-const show=s=>FULL[s]||s.split(' ').map((w,i)=>i&&SMALL.includes(w)?w:CAPS.includes(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+const APOS={im:"i'm",dont:"don't",didnt:"didn't",hes:"he's",thats:"that's",whats:"what's",lets:"let's",its:"it's",reeses:"reese's"};
+const show=s=>FULL[s]||s.split(' ').map(w=>APOS[w]||w).map((w,i)=>i&&SMALL.includes(w)?w:CAPS.includes(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
 C.prompts.forEach(p=>{p.k=new Map();p.t=p.a.map((t,i)=>t.split(',').filter(Boolean).map(e=>{const v=e.split('='),o={name:show(v[0]),tier:i};v.forEach(x=>{const k=norm(x);if(!p.k.has(k))p.k.set(k,o)});return o}));p.pick=p.t[0][0]});
 function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let prev=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,prev+(a[i-1]!==b[j-1]));prev=t}}return r[b.length]}
 function find(p,text){
@@ -284,9 +293,50 @@ function confetti(n,whole){if(calm)return;const a=$('app').getBoundingClientRect
   for(let i=0;i<n;i++){const e=document.createElement('i');e.style.background=COLS[i%6];$('fx').append(e);const x=Math.random()*s.width,dx=(Math.random()-.5)*140,r=Math.random()*900;
     e.animate([{transform:`translate(${x}px,${top-20}px) rotate(0)`,opacity:1},{transform:`translate(${x+dx}px,${top+s.height}px) rotate(${r}deg) rotateY(${r}deg)`,opacity:1}],{duration:1300+Math.random()*1500,delay:Math.random()*500,easing:'cubic-bezier(.3,.2,.7,1)',fill:'backwards'}).onfinish=()=>e.remove()}}
 
+/* ---------- stickers: one per different Worldie. Stadiums open by sticker count ---------- */
+const count=()=>Object.values(S.album).reduce((n,l)=>n+l.length,0);
+const paged=k=>{const l=C.prompts.filter(p=>p.p===k);return[l.filter(p=>S.album[p.q]).length,l.length]};
+const CUP='<g fill="#ffd23f" stroke="#b97f00" stroke-width="2" stroke-linejoin="round"><path d="M-13-40q-13 0-9 12 4 9 13 7M13-40q13 0 9 12-4 9-13 7" fill="none" stroke-width="4"/><path d="M-14-45h28q0 25-14 28-14-3-14-28z"/><path d="M-3-19h6v9h9v9h-24v-9h9z"/></g>';
+const peek=(x,y,skin,top)=>`<g class="col"><path d="M${x-13} ${y+34}q0-24 13-24t13 24z" fill="${top}"/><circle cx="${x}" cy="${y}" r="10" fill="${skin}"/><circle cx="${x-4}" cy="${y-1}" r="1.5" fill="#10261b"/><circle cx="${x+4}" cy="${y-1}" r="1.5" fill="#10261b"/></g>`;
+const reps=(a,b,n,f)=>{let s='';for(let x=a;x<b;x+=n)s+=f(x);return s};
+const flakes=(()=>{const r=rng('snow'),one=(n,z)=>{let s='';for(let i=0;i<n;i++){const x=(r()*640-120).toFixed(),y=r()*400|0;s+=`<circle cx="${x}" cy="${y}" r="${z}"/><circle cx="${x}" cy="${y-400}" r="${z}"/>`}return`<g class="fl">${s}</g>`};return`<g fill="#fff">${one(34,2.6)}${one(44,1.6)}</g>`})();
+const PLACES=[
+  {id:'home',name:'Dad Stadium',need:0,note:'Capacity: 40,000. Attendance: family.',turf:['#1f9d4d','#1b9147','#fff'],full:1},
+  {id:'yard',name:'The backyard',need:3,note:'Mind the grill.',turf:['#4fae4a','#46a042','#fff'],
+    far:'<rect x="-900" y="112" width="2200" height="92" fill="#3f8a49"/>'+reps(-300,700,46,x=>`<circle cx="${x}" cy="114" r="28" fill="#4a9a54"/>`)+'<path d="M390-22h16v50h-16z" fill="#8f3a2e"/><rect x="262" y="52" width="170" height="150" fill="#f4e4c4"/><path d="M246 58L347-6 448 58z" fill="#b5483a"/><rect x="276" y="76" width="30" height="32" fill="#bfe4f5" stroke="#fff" stroke-width="4"/><rect class="night-only" x="276" y="76" width="30" height="32" fill="#ffe27a" stroke="#fff" stroke-width="4"/><rect x="336" y="76" width="30" height="32" fill="#bfe4f5" stroke="#fff" stroke-width="4"/><path d="M92 204V84h11v120z" fill="#7a4b2a"/><g fill="#2f8f46"><circle cx="97" cy="58" r="32"/><circle cx="70" cy="82" r="24"/><circle cx="124" cy="82" r="24"/></g>'+peek(140,126,'#f6c29e','#0a5cff')+peek(306,126,'#8d5a3b','#ff3d5a')+'<path d="M-900 158H1300M-900 186H1300" stroke="#dfe6e4" stroke-width="7"/>'+reps(-300,700,17,x=>`<path d="M${x} 204v-58l6.500-8 6.500 8v58z" fill="#fff" stroke="#cfd9d6"/>`),
+    near:'<g transform="translate(106 246)"><path d="M-10-14L-18 0M10-14L18 0M0-14V0" stroke="#10261b" stroke-width="4" stroke-linecap="round"/><path d="M-22-32h44q-2 20-22 20t-22-20z" fill="#20354a"/><path d="M-22-34q2-18 22-18t22 18z" fill="#ff3d5a"/><circle cy="-54" r="3" fill="#10261b"/><g class="puff" fill="#fff" opacity=".7"><circle cx="-6" cy="-62" r="6"/><circle cx="5" cy="-72" r="8"/></g></g><g transform="translate(294 246)"><path d="M-9 0v-16h18V0z" fill="#0a5cff"/><circle cy="-20" r="7" fill="#f6c29e"/><path d="M-7-18q7 18 14 0z" fill="#fff"/><path d="M-9-23L0-46 9-23z" fill="#ff3d5a"/></g>'},
+  {id:'snow',name:'Snowy night',need:8,note:'He refuses to turn the heat up.',turf:['#e9f2f8','#d7e5ef','#2f6fb0'],full:1,sky:['#0f1c44','#40558f','#16245c',.2,130],
+    far:reps(-300,700,40,x=>`<path d="M${x-22} 176q4-13 20-11 14-7 26 11z" fill="#fff"/>`),
+    near:reps(-300,700,70,x=>`<ellipse cx="${x}" cy="206" rx="46" ry="9" fill="#fff"/>`)+'<g transform="translate(104 252)"><circle cy="-16" r="18" fill="#fff" stroke="#b9cbda" stroke-width="2"/><circle cy="-44" r="13" fill="#fff" stroke="#b9cbda" stroke-width="2"/><path d="M-11-54h22M-7-55v-14h14v14z" fill="#10261b" stroke="#10261b" stroke-width="3"/><circle cx="-4" cy="-47" r="1.8" fill="#10261b"/><circle cx="4" cy="-47" r="1.8" fill="#10261b"/><path d="M0-43l13 3-13 2z" fill="#ff7a1f"/><path d="M-12-33q12 7 24 0" stroke="#ff3d5a" stroke-width="6" fill="none" stroke-linecap="round"/></g>',over:flakes},
+  {id:'beach',name:'The beach',need:15,note:'He has sand in places he will tell you about.',turf:['#f3d893','#eaca7f','#1479b8'],
+    far:'<rect x="-900" y="108" width="2200" height="96" fill="#1aa3c4"/><path d="M-900 108H1300v10H-900z" fill="#1590b0"/>'+reps(-300,700,60,x=>`<path d="M${x} 140q8-7 16 0t16 0M${x+26} 166q8-7 16 0t16 0" stroke="#7fdcea" stroke-width="3" fill="none" stroke-linecap="round"/>`)+'<path d="M268 108h44l-8 12h-28z" fill="#b5483a"/><path d="M289 104V58l-20 46zM293 104V66l16 38z" fill="#fff"/><g class="col"><circle cx="128" cy="160" r="10" fill="#f6c29e"/><path d="M119 156h18v7h-18z" fill="#ff3d5a"/><path d="M140 164v-20" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/><path d="M112 172h32" stroke="#7fdcea" stroke-width="4" stroke-linecap="round"/></g><g class="col"><path d="M262 178q4-22 22-24-6 12 0 24z" fill="#4d6472"/><path d="M254 179h40" stroke="#7fdcea" stroke-width="4" stroke-linecap="round"/></g><path d="M-900 204V196q25-9 50 0'+'t50 0'.repeat(43)+'V204z" fill="#fff"/>',
+    near:'<path d="M92 252q-12-80 8-158" stroke="#a8703c" stroke-width="11" fill="none" stroke-linecap="round"/><g fill="#2f9e52"><path d="M100 94q-34-22-58 8 32-8 58-8z"/><path d="M100 94q-22-40-52-30 32 8 52 30z"/><path d="M100 94q34-22 58 8-32-8-58-8z"/><path d="M100 94q18-42 50-32-32 8-50 32z"/><path d="M100 94q-2-34 8-46 6 24-8 46z"/></g><g fill="#7a4b2a"><circle cx="95" cy="98" r="5"/><circle cx="105" cy="99" r="5"/></g><g transform="translate(300 250)"><path d="M0 0V-86" stroke="#fff" stroke-width="5"/><path d="M-46-72q4-34 46-34t46 34z" fill="#ff3d5a"/><path d="M-18-72q2-34 18-34t18 34z" fill="#fff"/></g><g transform="translate(136 250)" fill="#d9a94f"><path d="M-20 0v-20h6v5h5v-5h5v-12h8v12h5v5h5v-5h6V0z"/><path d="M0-32v-14l10 5-10 5" fill="#0a5cff"/></g>'},
+  {id:'final',name:'The world final',need:25,note:'One billion watching. Dad waved to his mother.',turf:['#18a14b','#138c3f','#fff'],full:1,sky:['#1a1040','#7a2f86','#1a0f4a',.16,130],
+    far:'<path d="M-900 58H1300" stroke="#fff" stroke-width="2"/>'+reps(-300,700,20,x=>`<path d="M${x} 58h16l-8 15z" fill="${COLS[(x+300)/20%6]}"/>`)+[112,288].map(x=>`<path d="M${x-25} 74h50v84l-25-13-25 13z" fill="#5a1f78" stroke="#ffd23f" stroke-width="3"/><g transform="translate(${x} 134)">${CUP}</g>`).join(''),
+    near:'<g fill="#fff" opacity=".09">'+reps(-300,700,80,x=>`<path d="M${x} 202h40v26h-40zM${x+40} 228h40v34h-40zM${x} 262h40v42h-40z"/>`)+'</g><g transform="translate(104 254)"><path d="M-22-18h44V0h-44z" fill="#fff"/><g transform="translate(0 -17)">'+CUP+'</g></g>'}
+];
+const here=()=>PLACES.find(p=>p.id===S.place&&p.need<=count())||PLACES[0];
+let drawn='';
+function setPlace(){const p=here();if(drawn===p.id)return;drawn=p.id;$('home').classList.toggle('dark',!!p.sky);$('home').style.background=p.sky?p.sky[0]:'';$('far').innerHTML=p.far||'';$('near').innerHTML=p.near||'';$('over').innerHTML=p.over||'';
+  ['turf','turf2'].forEach((k,i)=>$(k).setAttribute('fill',p.turf[i]));$('lines').setAttribute('stroke',p.turf[2]);[$('crowd'),$('ads'),...document.querySelectorAll('.lamp')].forEach(e=>e.toggleAttribute('hidden',!p.full));sky(0)}
+// returns what the result card says about a new sticker
+function stick(q,name){const l=S.album[q]||[];if(l.includes(name))return'<p>You already have this sticker.</p>';
+  S.album[q]=[...l,name];const n=count(),pl=PLACES.find(p=>p.need===n),k=C.packs.find(k=>k.id===M.p.p),[a,b]=paged(k.id);let t=`<p><b>New sticker: ${esc(name)}.</b> That makes ${n}.</p>`;
+  if(pl){M.open=pl.id;t+=`<p><b>Stadium unlocked: ${esc(pl.name)}.</b></p>`}
+  if(a===b&&!S.pages.includes(k.id)){S.pages.push(k.id);S.xp+=150;t+=`<p><b>${esc(k.name)} page complete.</b> +150 experience.</p>`}
+  return t}
+function album(){
+  const n=count(),nx=PLACES.find(p=>p.need>n),now=here().id;
+  open(`<h2>Sticker album</h2><p>Every different Worldie you score becomes a sticker. You have ${n}. ${nx?`${nx.need-n} more to open ${esc(nx.name)}.`:'Every stadium is open.'}</p><div class="pg"><span>Stadiums</span></div>
+  <div class="rows">${PLACES.map(p=>`<button class="row ${p.need>n?'lock':''} ${p.id===now?'on':''}" data-s="${p.id}" ${p.need>n?'disabled':''}><span><b>${esc(p.name)}</b><small>${esc(p.note)}</small></span><span>${p.need>n?p.need+' stickers':p.id===now?'Playing here':'Play here'}</span></button>`).join('')}</div>
+  ${C.packs.map(k=>{const[a,b]=paged(k.id);return`<div class="pg"><span>${esc(k.name)}</span><span>${a} of ${b}${a===b?', complete':''}</span></div><div class="stk">${C.prompts.filter(p=>p.p===k.id).map(p=>{const l=S.album[p.q];return l?`<div class="got"><b>${esc(l.slice(-3).reverse().join(', '))}${l.length>3?` +${l.length-3} more`:''}</b>${esc(p.q)}</div>`:`<div>${esc(p.q)}</div>`}).join('')}</div>`}).join('')}<p>Fill every space on a page for 150 experience.</p>`);
+  $('sheet').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.place=b.dataset.s;save();shut();say(here().note)});
+}
+$('b-album').onclick=album;
+
 /* time of day follows the seven shots, heat follows the scoring run */
 const DAY=[['#8fd6f7','#d9f3fb','#ff7a3c',0,0],['#8fd6f7','#d9f3fb','#ff7a3c',0,8],['#9fd0ee','#ffe7b8','#ff9a3c',.08,18],['#f3b48a','#ffdf9e','#ff7a3c',.16,34],['#d9738f','#ffb37a','#d9407a',.22,56],['#4b4391','#d9738f','#1c1a5e',.34,90],['#141a46','#3a3a86','#0a0f3a',.5,110]];
-function sky(i){const d=DAY[i],s=$('bg').querySelectorAll('stop');$('high').style.fill=s[0].style.stopColor=d[0];s[1].style.stopColor=d[1];$('tint').style.fill=d[2];$('tint').style.opacity=d[3];$('sun').style.transform=`translateY(${d[4]}px)`;$('scene').classList.toggle('night',i>4)}
+function sky(i){const P=here(),d=P.sky||DAY[i],s=$('sky').querySelectorAll('stop');$('high').style.fill=s[0].style.stopColor=d[0];s[1].style.stopColor=d[1];$('tint').style.fill=d[2];$('tint').style.opacity=d[3];$('sun').style.transform=`translateY(${d[4]}px)`;$('scene').classList.toggle('night',!!P.sky||i>4)}
 const runOf=l=>{let n=0;for(let i=l.length-1;i>=0&&typeof l[i].k==='number';i--)n++;return n};
 const heat=n=>{const c=$('scene').classList;c.remove('h1','h2','h3');if(n>1)c.add('h'+Math.min(3,n-1));c.toggle('hot',n>1)};
 
@@ -373,7 +423,7 @@ function home(){
   const l=levelOf(S.xp),a=C.levels[l],n=C.levels[l+1],pc=n?(S.xp-a.xp)/(n.xp-a.xp)*100:100,d=today(),dn=S.day&&S.day.n===d;
   $('lv').innerHTML=`<div><b>Level ${l+1}: ${esc(a.name)}</b><span>${n?`${n.xp-S.xp} to go`:'Maxed out'}</span></div><div class="tr"><i style="width:${pc}%"></i></div>`;
   const over=dn&&S.day.log.length>6;$('b-day').textContent=over?'Play another match':dn?`Finish match ${d}`:`Kick off match ${d}`;$('b-res').hidden=!over;$('b-spin').hidden=!S.spins;$('b-res').className=S.spins?'':'wide';$('b-spin').className=over?'':'wide';
-  $('b-snd').textContent=S.mute?'Sound is off':'Sound is on';dress();
+  $('b-snd').setAttribute('aria-label',S.mute?'Turn sound on':'Turn sound off');$('b-snd').innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5z" fill="currentColor"/>${S.mute?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9q2.5 3 0 6M18.5 6.5q4.5 5.500 0 11"/>'}</svg>`;setPlace();$('b-album').textContent=count()?`Stickers: ${count()}`:'Sticker album';dress();
 }
 function start(m){M={i:0,you:0,dad:0,pts:0,log:[],tried:[],xp0:S.xp,half:false,...m};$('sheet').hidden=true;dress();view('play');snd.whistle();ask()}
 const hud=()=>{$('sc').textContent=M.party?M.names[M.turn]:`You ${M.you} : ${M.dad} Dad`;$('pt').textContent=M.party?'♥'.repeat(M.lives[M.turn]):`${M.pts} pts`};
@@ -395,10 +445,10 @@ function done(o){
   else{k=o.tier;pts=Math.round(T.pts*(e?e.x:1));M.you++;head=T.name+'!';line=T.line;ms=shot('goal',o.tier,runOf(M.log)+1)}
   M.pts+=pts;M.log.push({q:p.q,a:o?o.name:'',k,pts});heat(runOf(M.log));S.xp+=(M.daily?pts:Math.round(pts/2))*(S.dbl?2:1);
   if(M.daily)S.day={n:M.n,log:M.log,you:M.you,dad:M.dad,pts:M.pts,xp0:M.xp0,half:M.half,tried:M.tried,qs:M.ps.map(x=>x.q),ev:M.ev};
-  save();hud();
+  const stuck=k===4?stick(p.q,o.name):'';save();hud();
   const gem=pick(p.t[4].length?p.t[4]:p.t[3]);
   $('ask').hidden=true;$('res').hidden=false;
-  $('res').innerHTML=`<h2>${esc(head)}</h2><p class="pts">${o?esc(o.name)+(k==='s'||k==='x'?'':', '+T.yd):'Out of time'} · +${pts} points</p><button class="go" id="next">${M.i===6?'Full time':'Next shot'}</button><div id="rest" hidden class="more"><p>${runOf(M.log)>2?`<b>${runOf(M.log)} in a row.</b> `:''}${esc(line)}</p><div class="dad"><b>Dad's answer: ${esc(p.pick.name)}.</b> ${esc(p.dad)}</div>${o&&o.tier===4?'':`<p>A worldie would have been: <b>${esc(gem.name)}</b></p>`}</div>`;
+  $('res').innerHTML=`<h2>${esc(head)}</h2><p class="pts">${o?esc(o.name)+(k==='s'||k==='x'?'':', '+T.yd):'Out of time'} · +${pts} points</p><button class="go" id="next">${M.i===6?'Full time':'Next shot'}</button><div id="rest" hidden class="more"><p>${runOf(M.log)>2?`<b>${runOf(M.log)} in a row.</b> `:''}${esc(line)}</p><div class="dad"><b>Dad's answer: ${esc(p.pick.name)}.</b> ${esc(p.dad)}</div>${o&&o.tier===4?stuck:`<p>A worldie would have been: <b>${esc(gem.name)}</b></p>`}</div>`;
   // the goal gets the stage first; tapping the card or pitch skips ahead
   const n=$('next'),reveal=()=>{if(!$('rest')||!$('rest').hidden)return;$('rest').hidden=false;busy=false;n.focus({preventScroll:true})};
   const t0=Date.now();n.onclick=e=>{e.stopPropagation();if(Date.now()-t0>450)next()};wait(reveal,ms);setTimeout(()=>{if($('next')===n)$('card').onclick=reveal},400);
@@ -414,7 +464,7 @@ function halftime(){
 const ICON={x:'❌',s:'🧤',0:'⚪',1:'🟢',2:'🔵',3:'🟣',4:'🌟'};
 function full(){
   snd.whistle();const m=M;if(m.daily&&S.last!==m.n){S.streak=S.last===m.n-1?S.streak+1:1;S.last=m.n}
-  S.dbl=false;S.loan='';S.spins=Math.min(3,S.spins+1);const rec=m.pts>S.best;S.best=Math.max(S.best,m.pts);save();view('home');result(m,rec);if(m.you>m.dad){confetti(80,true);snd.crowd(.12,1.8)}
+  if(m.open)S.place=m.open;S.dbl=false;S.loan='';S.spins=Math.min(3,S.spins+1);const rec=m.pts>S.best;S.best=Math.max(S.best,m.pts);save();view('home');result(m,rec);if(m.you>m.dad){confetti(80,true);snd.crowd(.12,1.8)}
 }
 function result(m,rec){
   const l0=levelOf(m.xp0),l1=levelOf(S.xp),L=C.levels[l1],w=m.you-m.dad,v=w>4?'Dad has retired from football':w>0?'You beat Dad':w===0?'A draw. Dad is celebrating like he won':'You lost to Dad. Tell no one';
@@ -422,6 +472,7 @@ function result(m,rec){
   open(`<h2>${esc(v)}</h2><div class="score"><span>You</span><span class="big">${m.you}:${m.dad}</span><span>Dad</span></div>
   <p><b>${m.pts} points.</b> ${rec?'A new personal best.':'Your best is '+S.best+'.'} ${m.daily?`Daily streak: ${S.streak}.`:'Extra matches and training earn half experience.'}</p>
   ${l1>l0?`<div class="up"><b>Level ${l1+1}: ${esc(L.name)}</b><p>You unlocked "${esc(L.gear)}" for Dad.${L.ticket?' You also earned a Rule Change: an official say in the next version.':''}</p></div>`:''}
+  ${m.open?`<div class="up"><b>Stadium unlocked: ${esc(here().name)}</b><p>Your next match is there. Switch any time in the sticker album.</p></div>`:''}
   ${S.spins?`<button class="go" id="to-wheel">Spin Dad's Bonus Wheel</button>`:''}<button ${S.spins?'style="width:100%"':'class="go"'} id="again">Play another match</button><button id="share" style="width:100%">Copy my result</button>
   <div class="rows">${m.log.map(x=>`<div class="row"><span><b>${esc(x.a||'No shot')}</b><small>${esc(x.q)}</small></span><span>${x.k==='s'?'Saved':x.k==='x'?'Missed':'+'+x.pts}</span></div>`).join('')}</div>
   ${(m.tried||[]).length?`<p>The ref turned down: ${m.tried.slice(0,8).map(x=>esc(x.t)).join(', ')}.</p><button id="var">Ask for a VAR review</button>`:''}<button id="back" style="width:100%">Back to the stadium</button>`);
@@ -463,7 +514,7 @@ function idea(kind){
 }
 $('b-idea').onclick=()=>idea();
 $('b-how').onclick=()=>open(`<h2>How to play</h2><p>You get a category and 25 seconds. Type any one answer that fits. Wrong guesses only cost you time.</p><div class="rows">${C.tiers.map((t,i)=>`<div class="row"><span><b>${t.name}</b><small>${['The first thing everyone says','Common','Takes some thought','Hardly anyone says it','Nobody says it']  [i]}</small></span><span>${t.pts}</span></div>`).join('')}</div>
-<p><b>Do not think like Dad.</b> He picks the most obvious answer every time. Match him and he saves your shot for 5 points.</p><p><b>Run out of time</b> and Dad scores.</p><p><b>Match events</b> show up in three shots per match: a golden ball, stoppage time, Dad's hamstring, or his missing glasses.</p><p><b>Play as much as you like.</b> After the daily match, extra matches bring categories you have not seen yet, for half the experience.</p><p><b>Finish a match</b> to earn a spin on Dad's Bonus Wheel. Every slice wins something, and you can save up to three spins.</p><p>Everyone gets the same daily match, with four soccer categories and three on pop culture, the world and other things. Progress is saved on this phone only.</p>`);
+<p><b>Do not think like Dad.</b> He picks the most obvious answer every time. Match him and he saves your shot for 5 points.</p><p><b>Run out of time</b> and Dad scores.</p><p><b>Match events</b> show up in three shots per match: a golden ball, stoppage time, Dad's hamstring, or his missing glasses.</p><p><b>Play as much as you like.</b> After the daily match, extra matches bring categories you have not seen yet, for half the experience.</p><p><b>Score a Worldie</b> to win a sticker for your album. Stickers open new stadiums.</p><p><b>Finish a match</b> to earn a spin on Dad's Bonus Wheel. Every slice wins something, and you can save up to three spins.</p><p>Everyone gets the same daily match, with four soccer categories and three on pop culture, the world and other things. Progress is saved on this phone only.</p>`);
 $('b-snd').onclick=()=>{S.mute=!S.mute;save();home();tone(600)};
 let sure=0;$('quit').onclick=()=>{if(!sure){sure=1;$('quit').textContent='Sure?';setTimeout(()=>{sure=0;$('quit').textContent='Leave'},2500);return}sure=0;$('quit').textContent='Leave';view('home')};
 
@@ -524,7 +575,7 @@ const frame=new ResizeObserver(([e])=>{const r=e.contentRect,wide=r.width/r.heig
 
 /* keep the question visible above an iPhone keyboard */
 const vv=window.visualViewport;if(vv)vv.addEventListener('resize',()=>{$('app').style.height=vv.height+'px';scrollTo(0,0)});
-window.NUTMEG={SLICE,PRIZE,wheel,find,dayMatch,shot,guest,FAILS,FIDGET,sky,heat};
+window.NUTMEG={PLACES,SLICE,PRIZE,wheel,find,dayMatch,shot,guest,FAILS,FIDGET,sky,heat};
 setTimeout(alive,1500);
 /* slow phone: keep Dad and the shots, rest the background */
 if(!calm)setTimeout(()=>{if(document.hidden)return;let n=0;const t=performance.now(),f=()=>{n++;const d=performance.now()-t;if(d<2000)requestAnimationFrame(f);else if(!document.hidden&&n/d*1000<22)$('scene').classList.add('lite')};f()},3000);

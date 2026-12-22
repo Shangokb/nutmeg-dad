@@ -3,7 +3,7 @@
 A family rare-answer trivia game with a soccer theme. Two files, no build step:
 
 - `content.js`: categories, answers, jokes, bonus wheel facts and dares, roasts, levels. When it changes, raise the `?v=` number on it in `index.html`. Most family ideas only touch this file.
-- `index.html`: the game (screens, rules, drawing, sound). Dad's mishaps are in `FAILS`, idle habits in `FIDGET`, passers-by in `GUESTS`.
+- `index.html`: the game (screens, rules, drawing, sound). Dad's mishaps are in `FAILS`, idle habits in `FIDGET`, passers-by in `GUESTS`, stadiums and their sticker counts in `PLACES`. Stickers are saved by category text, so rewording a category empties its sticker space.
 
 ## Handling a family idea
 
