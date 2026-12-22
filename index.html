@@ -55,7 +55,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
 #home p{color:#123c4d;margin-top:4px}
 #menu{background:var(--deep);padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;color:#fff}
 #menu button:not(.go){color:var(--ink)}
-#menu .go,#menu .bar,#menu .wide{grid-column:1/-1}
+#menu .go,#menu .bar,#menu .wide{grid-column:1/-1}#menu #b-spin{background:var(--sun)}
 .bar{font-size:15px}.bar .tr{height:10px;border-radius:9px;background:#ffffff30;margin-top:5px;overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--sun)}
 .bar div:first-child{display:flex;justify-content:space-between;gap:10px}
 #play{background:var(--deep);padding:10px 14px 14px;color:#fff}
@@ -91,6 +91,8 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#eaf5ec;border-radius:10px;padding:10px 12px;text-align:left;width:100%;box-shadow:none;font-weight:600}
 .row b{display:block}.row small{font-size:14px;color:var(--mute)}.row.on{background:var(--sun)}.row.lock{opacity:.62}
 .row span:last-child{flex:none;font-weight:800}
+.wheel{position:relative;width:min(300px,78vw);margin:6px auto 0}.wheel svg{display:block;width:100%;border-radius:50%;border:7px solid var(--deep)}.wheel i{position:absolute;left:50%;top:-10px;margin-left:-15px;border:15px solid transparent;border-top:28px solid var(--hot);border-bottom:0;z-index:1;filter:drop-shadow(0 2px 0 var(--hotd))}
+.wheel text{font:800 10.5px Barlow,sans-serif;text-anchor:middle}#prize>*{margin-bottom:12px}#prize button{width:100%}#sheet .yes{background:#bfe8ca!important}#sheet .no{background:#ffd3d9!important}
 .up{background:var(--sun);border-radius:14px;padding:14px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(max-height:620px){#home p.sub{display:none}#home{padding:10px 16px 6px}}
@@ -192,7 +194,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
   <nav id="menu">
     <div class="bar" id="lv"></div>
     <button class="go" id="b-day">Play today's match</button>
-    <button class="wide" id="b-res" hidden>See today's result</button>
+    <button id="b-res" hidden>Today's result</button><button id="b-spin" hidden>Spin the wheel</button>
     <button id="b-train">Training</button><button id="b-party">Pass the phone</button>
     <button id="b-kit">Dad's kit room</button><button id="b-idea">Change the game</button>
     <button id="b-how">How to play</button><button id="b-snd"></button>
@@ -201,7 +203,7 @@ button.plain{background:none;box-shadow:none;text-decoration:underline;padding:8
   <div id="fx" aria-hidden="true"></div>
 </main>
 
-<script src="content.js"></script>
+<script src="content.js?v=4"></script>
 <script>
 {
 const C=window.CONTENT,$=i=>document.getElementById(i),KEY='nutmeg-dad-v1';
@@ -210,7 +212,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pick=a=>a[Math.random()*a.length|0];
 
 /* ---------- saved progress (this device only) ---------- */
-let S={name:'',xp:0,streak:0,last:0,best:0,gear:'none',mute:false,used:0,day:null,draft:'',names:[],seen:[],extra:0};
+let S={name:'',xp:0,streak:0,last:0,best:0,gear:'none',mute:false,used:0,day:null,draft:'',names:[],seen:[],extra:0,spins:0,dbl:false,loan:'',had:{}};
 try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
 if(!S.seen.length&&S.day&&S.day.qs)S.seen=[...S.day.qs];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
@@ -359,7 +361,7 @@ function alive(){
   pick(FIDGET)();
 }
 let sayT;const say=(t,ms=3600)=>{const e=$('say');e.textContent=t;e.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>e.hidden=true,ms)};
-const dress=()=>document.querySelectorAll('.o').forEach(o=>o.toggleAttribute('hidden',o.id!=='o-'+S.gear));
+const dress=()=>document.querySelectorAll('.o').forEach(o=>o.toggleAttribute('hidden',o.id!=='o-'+(S.loan||S.gear)));
 const lostSpecs=on=>{$('lost').toggleAttribute('hidden',!on);$('specs').toggleAttribute('hidden',on);$('q').classList.toggle('blur',on)};
 const tapDad=()=>{if(!$('lost').hasAttribute('hidden')){lostSpecs(false);say('Found them. They were on my head the whole time.');if(!$('ask').hidden)$('a').focus();return}say(pick(C.roasts));tone(220,0,.08)};
 $('dad').onclick=tapDad;$('dad').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tapDad()}};
@@ -370,16 +372,16 @@ const view=v=>{$('home').hidden=$('menu').hidden=v!=='home';$('play').hidden=v!=
 function home(){
   const l=levelOf(S.xp),a=C.levels[l],n=C.levels[l+1],pc=n?(S.xp-a.xp)/(n.xp-a.xp)*100:100,d=today(),dn=S.day&&S.day.n===d;
   $('lv').innerHTML=`<div><b>Level ${l+1}: ${esc(a.name)}</b><span>${n?`${n.xp-S.xp} to go`:'Maxed out'}</span></div><div class="tr"><i style="width:${pc}%"></i></div>`;
-  const over=dn&&S.day.log.length>6;$('b-day').textContent=over?'Play another match':dn?`Finish match ${d}`:`Kick off match ${d}`;$('b-res').hidden=!over;
+  const over=dn&&S.day.log.length>6;$('b-day').textContent=over?'Play another match':dn?`Finish match ${d}`:`Kick off match ${d}`;$('b-res').hidden=!over;$('b-spin').hidden=!S.spins;$('b-res').className=S.spins?'':'wide';$('b-spin').className=over?'':'wide';
   $('b-snd').textContent=S.mute?'Sound is off':'Sound is on';dress();
 }
-function start(m){M={i:0,you:0,dad:0,pts:0,log:[],tried:[],xp0:S.xp,half:false,...m};$('sheet').hidden=true;view('play');snd.whistle();ask()}
+function start(m){M={i:0,you:0,dad:0,pts:0,log:[],tried:[],xp0:S.xp,half:false,...m};$('sheet').hidden=true;dress();view('play');snd.whistle();ask()}
 const hud=()=>{$('sc').textContent=M.party?M.names[M.turn]:`You ${M.you} : ${M.dad} Dad`;$('pt').textContent=M.party?'♥'.repeat(M.lives[M.turn]):`${M.pts} pts`};
 function clock(sec,done,hide){clearInterval(tick);len=sec*1e3;end=Date.now()+len;const bar=$('clock').firstElementChild;$('clock').hidden=!!hide;$('clock').classList.remove('low');bar.style.transform='none';let beep=6;
   tick=setInterval(()=>{const left=end-Date.now();if(!hide){bar.style.transform=`scaleX(${Math.max(0,left/len)})`;if(left<5e3){$('clock').classList.add('low');const s=Math.ceil(left/1e3);if(s<beep&&s>0){if(beep===6){$('scene').classList.add('tense');say(pick(C.taunts),4500)}beep=s;tone(62,0,.13,'sine',.45);tone(52,.19,.16,'sine',.35)}}}if(left<=0){clearInterval(tick);done()}},100)}
 function ask(){
   const p=M.p=M.ps[M.i],e=EV[M.ev[M.i]];met(p);save();reset();sky(M.i);heat(runOf(M.log));mood('ok');$('say').hidden=true;
-  $('res').hidden=true;$('ask').hidden=false;$('ev').hidden=!e;$('ev').textContent=e?e.t:'';$('q').textContent=p.q;$('hint').textContent=`Shot ${M.i+1} of 7`;$('a').value='';
+  $('res').hidden=true;$('ask').hidden=false;$('ev').hidden=!e;$('ev').textContent=e?e.t:'';$('q').textContent=p.q;$('hint').textContent=`Shot ${M.i+1} of 7${S.dbl?' · Double experience':''}`;$('a').value='';
   const sp=M.ev[M.i]==='specs';lostSpecs(sp);hud();sp?$('a').blur():$('a').focus({preventScroll:true});clock(e?e.s:25,()=>done(null));
 }
 const bad=t=>{$('hint').textContent=t;$('f').classList.remove('shake');void $('f').offsetWidth;$('f').classList.add('shake');snd.no();$('a').select()};
@@ -391,7 +393,7 @@ function done(o){
   if(!o){k='x';M.dad++;head='Missed!';line=pick(C.misses);ms=shot('miss')}
   else if(same){k='s';pts=5;head='Saved!';line=pick(C.saves);ms=shot('save')}
   else{k=o.tier;pts=Math.round(T.pts*(e?e.x:1));M.you++;head=T.name+'!';line=T.line;ms=shot('goal',o.tier,runOf(M.log)+1)}
-  M.pts+=pts;M.log.push({q:p.q,a:o?o.name:'',k,pts});heat(runOf(M.log));S.xp+=M.daily?pts:Math.round(pts/2);
+  M.pts+=pts;M.log.push({q:p.q,a:o?o.name:'',k,pts});heat(runOf(M.log));S.xp+=(M.daily?pts:Math.round(pts/2))*(S.dbl?2:1);
   if(M.daily)S.day={n:M.n,log:M.log,you:M.you,dad:M.dad,pts:M.pts,xp0:M.xp0,half:M.half,tried:M.tried,qs:M.ps.map(x=>x.q),ev:M.ev};
   save();hud();
   const gem=pick(p.t[4].length?p.t[4]:p.t[3]);
@@ -405,14 +407,14 @@ function next(){M.i++;if(M.i===4&&!M.half)return halftime();M.i>6?full():ask()}
 function halftime(){
   M.half=true;snd.whistle();reset();mood('joy');wave(1.2);const[q,...o]=M.joke;
   $('res').innerHTML=`<h2>Halftime dad joke</h2><p>${esc(q)}</p><p class="pts">Pick the real punchline for 40 points.</p><div class="rows" style="margin-top:8px">${shuffle(o).map(x=>`<button class="row">${esc(x)}</button>`).join('')}</div>`;
-  $('res').querySelectorAll('.row').forEach(b=>b.onclick=()=>{const ok=b.textContent===o[0];if(ok){M.pts+=40;S.xp+=M.daily?40:20;snd.goal(1);snd.crowd(.08,1);mood('joy');dance();confetti(24)}else{snd.save();mood('sad');act('body',[N,'translateY(10px) rotate(-4deg)'],700)}
+  $('res').querySelectorAll('.row').forEach(b=>b.onclick=()=>{const ok=b.textContent===o[0];if(ok){M.pts+=40;S.xp+=(M.daily?40:20)*(S.dbl?2:1);snd.goal(1);snd.crowd(.08,1);mood('joy');dance();confetti(24)}else{snd.save();mood('sad');act('body',[N,'translateY(10px) rotate(-4deg)'],700)}
     if(M.daily&&S.day){S.day.pts=M.pts;S.day.half=true}save();hud();
     $('res').innerHTML=`<h2>${ok?'He is so proud':'Wrong punchline'}</h2><p>${esc(o[0])}.</p><p>${ok?'+40 points. You are becoming him.':'He will now explain it. Slowly.'}</p><button class="go" id="next">Second half</button>`;$('next').onclick=()=>ask()});
 }
 const ICON={x:'❌',s:'🧤',0:'⚪',1:'🟢',2:'🔵',3:'🟣',4:'🌟'};
 function full(){
   snd.whistle();const m=M;if(m.daily&&S.last!==m.n){S.streak=S.last===m.n-1?S.streak+1:1;S.last=m.n}
-  const rec=m.pts>S.best;S.best=Math.max(S.best,m.pts);save();view('home');result(m,rec);if(m.you>m.dad){confetti(80,true);snd.crowd(.12,1.8)}
+  S.dbl=false;S.loan='';S.spins=Math.min(3,S.spins+1);const rec=m.pts>S.best;S.best=Math.max(S.best,m.pts);save();view('home');result(m,rec);if(m.you>m.dad){confetti(80,true);snd.crowd(.12,1.8)}
 }
 function result(m,rec){
   const l0=levelOf(m.xp0),l1=levelOf(S.xp),L=C.levels[l1],w=m.you-m.dad,v=w>4?'Dad has retired from football':w>0?'You beat Dad':w===0?'A draw. Dad is celebrating like he won':'You lost to Dad. Tell no one';
@@ -420,10 +422,10 @@ function result(m,rec){
   open(`<h2>${esc(v)}</h2><div class="score"><span>You</span><span class="big">${m.you}:${m.dad}</span><span>Dad</span></div>
   <p><b>${m.pts} points.</b> ${rec?'A new personal best.':'Your best is '+S.best+'.'} ${m.daily?`Daily streak: ${S.streak}.`:'Extra matches and training earn half experience.'}</p>
   ${l1>l0?`<div class="up"><b>Level ${l1+1}: ${esc(L.name)}</b><p>You unlocked "${esc(L.gear)}" for Dad.${L.ticket?' You also earned a Rule Change: an official say in the next version.':''}</p></div>`:''}
-  <button class="go" id="again">Play another match</button><button id="share" style="width:100%">Copy my result</button>
+  ${S.spins?`<button class="go" id="to-wheel">Spin Dad's Bonus Wheel</button>`:''}<button ${S.spins?'style="width:100%"':'class="go"'} id="again">Play another match</button><button id="share" style="width:100%">Copy my result</button>
   <div class="rows">${m.log.map(x=>`<div class="row"><span><b>${esc(x.a||'No shot')}</b><small>${esc(x.q)}</small></span><span>${x.k==='s'?'Saved':x.k==='x'?'Missed':'+'+x.pts}</span></div>`).join('')}</div>
   ${(m.tried||[]).length?`<p>The ref turned down: ${m.tried.slice(0,8).map(x=>esc(x.t)).join(', ')}.</p><button id="var">Ask for a VAR review</button>`:''}<button id="back" style="width:100%">Back to the stadium</button>`);
-  $('again').onclick=()=>{const n=today();S.day&&S.day.n===n&&S.day.log.length>6?start(extraMatch()):$('b-day').onclick()};$('back').onclick=shut;
+  $('again').onclick=()=>$('b-day').onclick();$('back').onclick=shut;if($('to-wheel'))$('to-wheel').onclick=wheel;
   $('share').onclick=()=>copy(text,$('share'));
   if($('var'))$('var').onclick=()=>{S.draft=m.tried.slice(0,8).map(x=>`"${x.t}" should count for "${x.q}"`).join('\n');idea('An answer that should count')};
 }
@@ -438,12 +440,13 @@ $('b-day').onclick=()=>{const n=today(),d=S.day;
     const base=dayMatch(n),old=d.qs.map(q=>C.prompts.find(p=>p.q===q)),ps=old.every(Boolean)?old:base.ps;
     return start({...base,ps,ev:d.ev,daily:true,n,i:d.log.length,you:d.you,dad:d.dad,pts:d.pts,log:d.log,xp0:d.xp0,half:d.half||d.log.length>4,tried:d.tried||[]})}
   start({...dayMatch(n),daily:true,n})};
+$('b-spin').onclick=()=>wheel();
 $('b-res').onclick=()=>result({...S.day,daily:true,xp0:S.xp},false);
 $('b-train').onclick=()=>{const l=levelOf(S.xp)+1;open(`<h2>Training</h2><p>Unlimited matches. Training earns half the experience of the daily match.</p><button class="go" data-p="all">Mix of everything unlocked</button><div class="rows">${C.packs.map(k=>`<button class="row ${k.level>l?'lock':''}" data-p="${k.id}" ${k.level>l?'disabled':''}><span><b>${esc(k.name)}</b><small>${C.prompts.filter(p=>p.p===k.id).length} categories</small></span><span>${k.level>l?'Level '+k.level:'Play'}</span></button>`).join('')}</div>`);
   $('sheet').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const ok=C.packs.filter(k=>k.level<=l).map(k=>k.id),id=b.dataset.p,main=fresh(C.prompts.filter(p=>id==='all'?ok.includes(p.p):p.p===id),7),fill=fresh(C.prompts.filter(p=>ok.includes(p.p)&&!main.includes(p)),7);
     start({ps:shuffle([...main,...fill].slice(0,7)),ev:events(Math.random),joke:pick(C.jokes)})})};
 $('b-kit').onclick=()=>{const l=levelOf(S.xp);open(`<h2>Dad's kit room</h2><p>Every point is experience. Level up to humiliate Dad in new outfits. You have ${S.xp}.</p><div class="rows">${C.levels.map((v,i)=>`<button class="row ${i>l?'lock':''} ${S.gear===v.id?'on':''}" data-g="${v.id}" ${i>l?'disabled':''}><span><b>${esc(v.gear)}</b><small>Level ${i+1}: ${esc(v.name)}${v.ticket?' (plus a Rule Change)':''}</small></span><span>${i>l?v.xp:S.gear===v.id?'Wearing':'Wear'}</span></button>`).join('')}</div>`);
-  $('sheet').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.gear=b.dataset.g;save();shut();say(pick(['I look incredible.','Your mother is going to love this.','Do not post this.','It fits better than I expected.']))})};
+  $('sheet').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{S.gear=b.dataset.g;S.loan='';save();shut();say(pick(['I look incredible.','Your mother is going to love this.','Do not post this.','It fits better than I expected.']))})};
 const tickets=()=>Math.max(0,C.levels.slice(0,levelOf(S.xp)+1).filter(l=>l.ticket).length-S.used);
 function idea(kind){
   const kinds=['A new category','A dad joke or roast','An answer that should count','A new outfit for Dad','A new level or feature','Something is broken'],t=tickets();
@@ -460,9 +463,45 @@ function idea(kind){
 }
 $('b-idea').onclick=()=>idea();
 $('b-how').onclick=()=>open(`<h2>How to play</h2><p>You get a category and 25 seconds. Type any one answer that fits. Wrong guesses only cost you time.</p><div class="rows">${C.tiers.map((t,i)=>`<div class="row"><span><b>${t.name}</b><small>${['The first thing everyone says','Common','Takes some thought','Hardly anyone says it','Nobody says it']  [i]}</small></span><span>${t.pts}</span></div>`).join('')}</div>
-<p><b>Do not think like Dad.</b> He picks the most obvious answer every time. Match him and he saves your shot for 5 points.</p><p><b>Run out of time</b> and Dad scores.</p><p><b>Match events</b> show up in three shots per match: a golden ball, stoppage time, Dad's hamstring, or his missing glasses.</p><p><b>Play as much as you like.</b> After the daily match, extra matches bring categories you have not seen yet, for half the experience.</p><p>Everyone gets the same daily match, with four soccer categories and three on pop culture, the world and other things. Progress is saved on this phone only.</p>`);
+<p><b>Do not think like Dad.</b> He picks the most obvious answer every time. Match him and he saves your shot for 5 points.</p><p><b>Run out of time</b> and Dad scores.</p><p><b>Match events</b> show up in three shots per match: a golden ball, stoppage time, Dad's hamstring, or his missing glasses.</p><p><b>Play as much as you like.</b> After the daily match, extra matches bring categories you have not seen yet, for half the experience.</p><p><b>Finish a match</b> to earn a spin on Dad's Bonus Wheel. Every slice wins something, and you can save up to three spins.</p><p>Everyone gets the same daily match, with four soccer categories and three on pop culture, the world and other things. Progress is saved on this phone only.</p>`);
 $('b-snd').onclick=()=>{S.mute=!S.mute;save();home();tone(600)};
 let sure=0;$('quit').onclick=()=>{if(!sure){sure=1;$('quit').textContent='Sure?';setTimeout(()=>{sure=0;$('quit').textContent='Leave'},2500);return}sure=0;$('quit').textContent='Leave';view('home')};
+
+/* ---------- Dad's Bonus Wheel: one spin per finished match, experience only, so match scores stay fair ---------- */
+const deal=(k,list,n)=>{const id=x=>Array.isArray(x)?x[0]:x,had=S.had[k]||[],out=shuffle(list).sort((a,b)=>had.indexOf(id(a))-had.indexOf(id(b))).slice(0,n);S.had[k]=[...had.filter(x=>!out.some(o=>id(o)===x)),...out.map(id)];save();return out};
+const earn=n=>{const a=levelOf(S.xp);S.xp+=n;save();const b=levelOf(S.xp),L=C.levels[b];return b>a?`<div class="up"><b>Level ${b+1}: ${esc(L.name)}</b><p>You unlocked "${esc(L.gear)}" for Dad.${L.ticket?' You also earned a Rule Change.':''}</p></div>`:''};
+const SLICE=[['joke','Dad','jokes'],['dbl','Double','points'],['fact','True','or false'],['dress','Dress','Dad'],['joke','Dad','jokes'],['dare','Dad','dare'],['fact','True','or false'],['kick','Free','kick']];
+const PRIZE={
+  joke:()=>quiz('Dad joke shootout','Pick the real punchline.',deal('joke',C.jokes,3).map(([q,a,...o])=>({q,a,o:shuffle([a,...o]),why:''}))),
+  fact:()=>quiz('True or false?','Dad read these on the internet.',deal('fact',C.facts,3).map(([q,t,why])=>({q,a:t?'True':'False',o:['True','False'],why}))),
+  dare:()=>{const d=deal('dare',C.dares,1)[0],up=earn(20);prize(`<h2>Dad dare</h2><p class="big" style="font-size:22px;line-height:1.25">Dad has to ${esc(d)}.</p><p>He has to. It's on the wheel. You also get 20 experience.</p>${up}<button id="tell">Copy it and text Dad</button>`);$('tell').onclick=()=>copy(`NUTMEG DAD DARE\nThe wheel has spoken. Dad has to ${d}.`,$('tell'))},
+  dbl:()=>prize('<h2>Double points</h2><p>Your next match earns double experience. The score stays the same, so nobody can call it cheating.</p>'),
+  dress:()=>{const g=C.levels.find(l=>l.id===S.loan)||C.levels[1];prize(`<h2>Dress Dad</h2><p>Dad has to wear this for your next match: <b>${esc(g.gear)}</b>. He says it's slimming.</p>`)},
+  kick:x=>prize(`<h2>Free kick</h2><p>Straight over the wall and past Dad. You get 50 experience.</p>${x}`)
+};
+// these are banked before the wheel stops, so closing early never loses them
+const BANK={dbl(){S.dbl=true},dress(){const l=levelOf(S.xp),wear=C.levels.filter((v,i)=>v.id!=='none'&&v.id!==S.gear),locked=wear.filter(v=>C.levels.indexOf(v)>l);S.loan=pick(locked.length?locked:wear).id},kick:()=>earn(50)};
+const prize=t=>{const p=$('prize');if(!p)return;$('intro').hidden=true;p.innerHTML=t+'<button class="go" id="on">Play a match</button>'+(S.spins?`<button id="more">Spin again (${S.spins} left)</button>`:'')+'<button id="back">Back to the stadium</button>';$('on').onclick=()=>$('b-day').onclick();$('back').onclick=shut;if($('more'))$('more').onclick=wheel;$('sheet').scrollTo({top:$('sheet').scrollHeight,behavior:calm?'auto':'smooth'})};
+function wheel(){
+  if(!S.spins)return shut();
+  const col=['var(--hot)','var(--sun)','#0b6b8a','#fff'],ink=['#fff','var(--ink)','#fff','var(--ink)'],P=a=>[Math.sin(a*Math.PI/180)*100,-Math.cos(a*Math.PI/180)*100].map(v=>v.toFixed(2)).join(' ');
+  open(`<div id="intro"><h2>Dad's Bonus Wheel</h2><p style="margin-top:10px">One spin for every match you finish. Every slice wins.</p></div><div class="wheel"><i></i><svg id="w" viewBox="-100 -100 200 200" role="img" aria-label="Prize wheel with eight slices">${SLICE.map((s,i)=>`<g transform="rotate(${i*45})"><path d="M0 0L${P(-22.5)}A100 100 0 0 1 ${P(22.5)}Z" fill="${col[i%4]}" stroke="#0b3d26" stroke-width="1.5"/><text y="-76" fill="${ink[i%4]}">${s[1]}<tspan x="0" dy="12">${s[2]}</tspan></text></g>`).join('')}<circle r="15" fill="#0b3d26"/><circle r="7" fill="#fff"/></svg></div><div id="prize" role="status"><button class="go" id="spin">Spin</button></div>`);
+  $('spin').onclick=()=>{
+    const i=Math.random()*8|0,k=SLICE[i][0],w=$('w'),turn=360*5-i*45+(Math.random()*30-15),ms=calm?1:3800;
+    S.spins--;const got=BANK[k]?BANK[k]():'';save();$('spin').disabled=true;$('spin').textContent='Round it goes';
+    w.animate([{transform:'rotate(0deg)'},{transform:`rotate(${turn}deg)`}],{duration:ms,easing:'cubic-bezier(.15,.75,.2,1)',fill:'forwards'});
+    if(!calm)for(let t=0,g=60;t<ms-500;t+=g,g*=1.13)setTimeout(()=>$('w')===w&&tone(900,0,.03,'square',.04),t);
+    setTimeout(()=>{if($('w')!==w)return;w.dataset.k=k;snd.goal(2);snd.crowd(.08,1);confetti(40,true);PRIZE[k](got||'')},ms+150);
+  };
+}
+function quiz(title,sub,qs){
+  let i=0,right=0;const p=$('prize');$('intro').hidden=document.querySelector('.wheel').hidden=true;$('sheet').scrollTop=0;
+  const step=()=>{const x=qs[i];p.innerHTML=`<h2>${title}</h2><p>${sub} ${i+1} of 3, 15 experience each.</p><p class="big" style="font-size:22px;line-height:1.25">${esc(x.q)}</p><div class="rows">${x.o.map(o=>`<button class="row">${esc(o)}</button>`).join('')}</div>`;
+    const b=[...p.querySelectorAll('.row')];b.forEach(r=>r.onclick=()=>{if(b[0].disabled)return;const ok=r.textContent===x.a;right+=ok;b.forEach(z=>{z.disabled=true;if(z.textContent===x.a)z.classList.add('yes')});if(!ok)r.classList.add('no');ok?snd.goal(1):snd.save();
+      p.insertAdjacentHTML('beforeend',`<p><b>${ok?'Goal!':'Dad saves it.'}</b> ${esc(x.why)}</p><button class="go" id="qn">${i===2?'See how you did':'Next one'}</button>`);$('qn').onclick=()=>++i<3?step():done()})};
+  const done=()=>{const up=earn(right*15);if(right)confetti(right*20,true);prize(`<h2>${['Dad wins this one','One for three','Two for three','A perfect shootout'][right]}</h2><p>You got ${right} of 3 and earned ${right*15} experience.</p>${up}`)};
+  step();
+}
 
 /* ---------- pass the phone ---------- */
 $('b-party').onclick=()=>{open(`<h2>Pass the phone</h2><p>Everyone answers the same category, one at a time, with no repeats. Dad's hamstring is on a hidden timer. If it goes while you hold the phone, you lose a life. Last one standing wins.</p>
@@ -485,7 +524,7 @@ const frame=new ResizeObserver(([e])=>{const r=e.contentRect,wide=r.width/r.heig
 
 /* keep the question visible above an iPhone keyboard */
 const vv=window.visualViewport;if(vv)vv.addEventListener('resize',()=>{$('app').style.height=vv.height+'px';scrollTo(0,0)});
-window.NUTMEG={find,dayMatch,shot,guest,FAILS,FIDGET,sky,heat};
+window.NUTMEG={SLICE,PRIZE,wheel,find,dayMatch,shot,guest,FAILS,FIDGET,sky,heat};
 setTimeout(alive,1500);
 /* slow phone: keep Dad and the shots, rest the background */
 if(!calm)setTimeout(()=>{if(document.hidden)return;let n=0;const t=performance.now(),f=()=>{n++;const d=performance.now()-t;if(d<2000)requestAnimationFrame(f);else if(!document.hidden&&n/d*1000<22)$('scene').classList.add('lite')};f()},3000);
